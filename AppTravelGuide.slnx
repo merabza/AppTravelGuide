@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/AppTravelGuideShared/">
+    <Project Path="../AppTravelGuideShared/AppTravelGuideShared.Contracts/AppTravelGuideShared.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="AppTravelGuide.Tests/AppTravelGuide.Tests.csproj" />
+  </Folder>
+  <Project Path="AppTravelGuide.Application/AppTravelGuide.Application.csproj" />
+  <Project Path="AppTravelGuide.Infrastructure/AppTravelGuide.Infrastructure.csproj" />
+  <Project Path="AppTravelGuide.WebApi/AppTravelGuide.WebApi.csproj" />
+  <Project Path="AppTravelGuide/AppTravelGuide.csproj" />
+</Solution>

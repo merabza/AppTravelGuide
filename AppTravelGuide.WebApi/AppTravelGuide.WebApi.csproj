@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <PackageReference Include="Serilog" />
+        <PackageReference Include="SystemTools.Application.Abstractions" />
+        <PackageReference Include="WebSystemTools.WebApi.Abstractions" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\AppTravelGuide.Application\AppTravelGuide.Application.csproj" />
+    </ItemGroup>
+
+</Project>

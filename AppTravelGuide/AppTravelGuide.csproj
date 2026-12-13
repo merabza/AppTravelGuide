@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <ItemGroup>
+      <PackageReference Include="BackendCarcass.Api" />
+      <PackageReference Include="BackendCarcass.Application" />
+      <PackageReference Include="Figgle.Fonts" />
+      <PackageReference Include="SystemTools.Application.Abstractions" />
+      <PackageReference Include="WebSystemTools.ApiExceptionHandler" />
+      <PackageReference Include="WebSystemTools.CorsTools" />
+      <PackageReference Include="WebSystemTools.SerilogLogger" />
+      <PackageReference Include="WebSystemTools.StaticFilesTools" />
+      <PackageReference Include="WebSystemTools.SwaggerTools" />
+      <PackageReference Include="WebSystemTools.TestToolsApi" />
+      <PackageReference Include="WebSystemTools.ValidationTools" />
+      <PackageReference Include="WebSystemTools.WindowsServiceTools" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\TravelGuideDbPart\TravelGuideDbPart.Db\TravelGuideDbPart.Db.csproj" />
+        <ProjectReference Include="..\AppTravelGuide.Application\AppTravelGuide.Application.csproj" />
+        <ProjectReference Include="..\AppTravelGuide.Infrastructure\AppTravelGuide.Infrastructure.csproj" />
+        <ProjectReference Include="..\AppTravelGuide.WebApi\AppTravelGuide.WebApi.csproj" />
+    </ItemGroup>
+    <PropertyGroup>
+        <UserSecretsId>089c95d8-8566-449c-99f4-8054e9725194</UserSecretsId>
+        <SpaRoot>..\..\AppTravelGuideFront\apptravelguidefrontend\</SpaRoot>
+        <!-- Vite-ის mode, რომლითაც ფრონტი იბილდება (.env.{mode}); SupportTools-ი სერვერის SpaEnvMode-ს /p:SpaMode-ით აძლევს -->
+        <SpaMode Condition="'$(SpaMode)' == ''">production</SpaMode>
+    </PropertyGroup>
+    <!-- publish-ის დროს React-ის ფრონტი იბილდება და მისი dist ფოლდერი პაკეტში wwwroot-ის სახით ხვდება;
+         build-ზე ეს target არ ეშვება -->
+    <Target Name="PublishSpa" AfterTargets="ComputeFilesToPublish">
+        <Exec WorkingDirectory="$(SpaRoot)" Command="npm install" />
+        <Exec WorkingDirectory="$(SpaRoot)" Command="npm run build -- --mode $(SpaMode)" />
+        <ItemGroup>
+            <SpaDistFiles Include="$(SpaRoot)dist\**" />
+            <ResolvedFileToPublish Include="@(SpaDistFiles->'%(FullPath)')" Exclude="@(ResolvedFileToPublish)">
+                <RelativePath>wwwroot\%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
+                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+            </ResolvedFileToPublish>
+        </ItemGroup>
+    </Target>
+</Project>

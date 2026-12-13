@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <PackageReference Include="BackendCarcass.Application" />
+        <PackageReference Include="SystemTools.Application.Abstractions" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\AppTravelGuideShared\AppTravelGuideShared.Contracts\AppTravelGuideShared.Contracts.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -31,7 +31,7 @@ dotnet build AppTravelGuide.slnx
 dotnet test AppTravelGuide.slnx
 ```
 
-The host listens on http://localhost:5070; the connection string, the JWT settings and the mail settings come from
-user secrets (see CLAUDE.md, "Commands").
+The host listens on http://localhost:5070; the connection string, the JWT settings, the mail settings and the visit
+photos' folder (`VisitImages:FolderPath`, the CLI's photo folder) come from user secrets (see CLAUDE.md, "Commands").
 
 Issues live in [merabza/TravelGuide](https://github.com/merabza/TravelGuide/issues) (#2: the web version).

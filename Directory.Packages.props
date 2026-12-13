@@ -8,6 +8,7 @@
     <PackageVersion Include="BackendCarcass.Api" Version="1.0.9840.38826" />
     <PackageVersion Include="BackendCarcass.Application" Version="1.0.9840.38826" />
     <PackageVersion Include="Figgle.Fonts" Version="0.6.6" />
+    <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="Moq" Version="4.21.0" />

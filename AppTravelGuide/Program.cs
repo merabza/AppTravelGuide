@@ -59,6 +59,7 @@ try
         .AddScopedAllCarcassApplicationServices(debugLogger)
         //AppTravelGuide
         .AddAppTravelGuideRepositories(debugLogger)
+        .AddVisitImageStorage(debugLogger, builder.Configuration)
         .AddTravelGuideDatabase(debugLogger, builder.Configuration);
     // @formatter:on
 

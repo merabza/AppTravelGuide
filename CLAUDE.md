@@ -20,8 +20,8 @@ workspace root holds only a one-line `CLAUDE.md` that imports this file and `.cl
 | `AppTravelGuideFront/apptravelguidefrontend/` | React frontend, SPA project `apptravelguidefrontend` | github merabza/AppTravelGuideFront (public) |
 | `AppTravelGuideFront/.../src/appcarcass/` | ReactAppCarcass, shared React framework, git-ignored by the frontend repo | github merabza/ReactAppCarcass |
 | `AppTravelGuideShared/` | `AppTravelGuideShared.Contracts`: routes, API client | github merabza/AppTravelGuideShared (public) |
-| `TravelGuideCore/` | `TravelGuideCore.Domain`, `.Application.Abstractions`, `.Application` (the queries shared with the CLI) | github merabza/TravelGuideCore |
-| `TravelGuideDbPart/` | `TravelGuideDbPart.Db`: `TravelGuideDbContext`, `AddTravelGuideDatabase` | github merabza/TravelGuideDbPart |
+| `TravelGuideCore/` | `TravelGuideCore.Domain`, `.Application.Abstractions`, `.Application` (the queries and commands shared with the CLI) | github merabza/TravelGuideCore |
+| `TravelGuideDbPart/` | `TravelGuideDbPart.Db`: `TravelGuideDbContext`, `AddTravelGuideDatabase`; `TravelGuideDbPart.Tests` also tests TravelGuideCore.Application's queries and commands (on `(local)`) | github merabza/TravelGuideDbPart |
 | `SystemTools/`, `BackendCarcass/`, `BackendCarcassShared/`, `WebSystemTools/` | Framework repositories, consumed as BaGetter packages; not changed here | github merabza/* |
 
 Related workspaces (SupportTools group **TravelGuide**):
@@ -65,7 +65,9 @@ Frontend (inside `AppTravelGuideFront\apptravelguidefrontend`, Node 23 / npm 11;
   (the CLI's database, `TravelGuideDevelopment` on `(local)` in development), `IdentitySettings:JwtSecret`,
   `IdentitySettings:JwtIssuer`, `IdentitySettings:JwtAudience`, `IdentitySettings:FrontendBaseUrl`
   (`http://localhost:5176`, the links in e-mails), `Serilog:WriteTo:1:Args:path` (the log file; without it the
-  placeholder `PathToLogFile` writes `PathToLogFile<date>` into the working folder, git-ignored) and, for real mail,
+  placeholder `PathToLogFile` writes `PathToLogFile<date>` into the working folder, git-ignored), `VisitImages:FolderPath`
+  (the visit photos' folder, the one the CLI's `ImagesFolderPath` parameter names, so both see the same files; without
+  it the placeholder `VisitImagesFolderPath` becomes a folder in the working folder, git-ignored) and, for real mail,
   `EmailSettings:*`. With an empty
   `EmailSettings:SmtpServer` (`backend-dev-maillog`) the Development backend writes every e-mail, its code included,
   to its log (BackendCarcass' `LoggingEmailSender`).
@@ -85,15 +87,36 @@ Frontend (inside `AppTravelGuideFront\apptravelguidefrontend`, Node 23 / npm 11;
   `Data:TravelGuideDatabase:ConnectionString`): `TravelGuideDbContext` and `CarcassDbContext` on SQL Server,
   `ICarcassApplicationDbContext` and `ITravelGuideApplicationDbContext` forwarded to the one `TravelGuideDbContext`
   per request, `DomainEventsDispatcher`, `TravelGuideUnitOfWork`, `TravelGuideDatabaseAbstractionRepository`.
-- `AppTravelGuide.Application`: queries and commands per feature folder (none yet).
+- `AppTravelGuide.Application`: CQRS queries and commands per feature folder over the interfaces in `Repositories/`
+  (`IRoutesRepository`, `IVisitsRepository`, `IVisitImageStorage`). `Routes/`: `GetStartPoints` (the from-points
+  that have a location), `GetRoadTimeIntervals` (from the sorted `MinDistanceTimes`, the last one open-ended; an empty
+  table gives one interval from 0) and `GetRecommendedPlaces` (one page of place locations ordered by road time from
+  the start point; the interval's end comes from `RecommendedVisitsQueries.GetMaxRoadTime`, the CLI's rule; take at
+  most 50). `Visits/`: `GetMotorcycles`, `GetLocationVisits`, `CreateVisit` (validator: the day set and not in the
+  future, the comment at most `CommentMaxLength` = `VisitModelConfiguration.CommentLength`), `AddVisitImage` (at most
+  10 MB; JPEG, PNG or WebP recognised by the file's signature, `VisitImageFormats`; the saved file is deleted again
+  when the database row fails) and `GetVisitImage`.
 - `AppTravelGuide.Infrastructure`: `AddAppTravelGuideRepositories` registers Carcass' rights and master-data services
-  (`TravelGuideMasterDataRepository` on `ICarcassApplicationDbContext`); the project's repositories come with the
-  features.
-- `AppTravelGuide.WebApi`: `UseTravelGuideApiEndpoints` maps the project's endpoint groups (none yet).
-- `AppTravelGuideShared.Contracts`: `ApiRoutes` (`api/v1`), `AppTravelGuideApiClient` (the current user, login).
+  (`TravelGuideMasterDataRepository` on `ICarcassApplicationDbContext`) and the project's repositories over
+  TravelGuideCore.Application's shared classes (`RecommendedVisitsQueries`, `VisitsQueries`, `VisitsCommands`):
+  `RoutesRepository` (asks one row more to know `HasMore`; captions and the Google Maps directions link come from
+  `RecommendedPlaceModelFactory`) and `VisitsRepository`. `AddVisitImageStorage` registers `VisitImageStorage` on
+  `VisitImages:FolderPath`: the server names a new file `visit{VisitId}_{yyyyMMdd_HHmmss}_{8 hex}{ext}` and never
+  overwrites one; it reads and deletes bare file names only.
+- `AppTravelGuide.WebApi`: `UseTravelGuideApiEndpoints` maps `RouteEndpoints` (`GET startpoints`,
+  `GET roadtimeintervals`, `GET recommendedplaces?fromPointId&minRoadTimeMinutes&maxVisitsCount&skip&take`) and
+  `VisitEndpoints` (`GET motorcycles`, `GET visits/bylocation/{locationId}`, `POST visits`,
+  `POST visits/{visitId}/images` as multipart/form-data with the field `file` and no antiforgery,
+  `GET visits/{visitId}/images/{visitImageId}` the file itself). Every group requires a signed-in user and, like
+  errata, `TableRightsFilter<TEntity>` (`Filters/`): the user's role needs the view right of the group's table
+  (FromPoints, MinDistanceTimes, Places, Motorcycles, Visits, VisitImages), otherwise 400.
+- `AppTravelGuideShared.Contracts`: `ApiRoutes` (`api/v1`), `AppTravelGuideApiClient` (the current user, login), the
+  request and response models (`Models/`) and the errors the endpoints answer with (`ErrorModels/`).
 - `AppTravelGuide.Tests`: xUnit + Moq; the DI registrations and Program.cs on a TestServer (`TravelGuideHostFactory`,
   environment `Testing`, an unreachable database): the Carcass validators reject a registration whose confirmation
-  differs, Carcass' user rights answer 401 without a token, an unknown API address answers 404.
+  differs, Carcass' user rights and the project's endpoints answer 401 without a token, an unknown API address answers
+  404. Further the handlers and validators with mocked repositories, the repositories' mapping, `VisitImageStorage` on
+  a temporary folder, the endpoint handlers and `TableRightsFilter`.
 
 ## Frontend architecture
 
@@ -104,13 +127,24 @@ Frontend (inside `AppTravelGuideFront\apptravelguidefrontend`, Node 23 / npm 11;
   (`src/pages/Home.tsx`), `/profile`, `/Rights/...`, `/mdList/:tableName`, `/mdItemEdit/:tableName/:id`, `/login`,
   `/registration`, `/confirm-email`, `/change-required-password`, `/forgot-password`, `/reset-password`; new pages go
   between the `Project AppRoutes` comments of `App.tsx` and, with a toolbar, into `TopNavMenu.tsx`.
+- The pages of #2: `/routes` (`src/routes/RoutesPage.tsx`, menu key `Routes`; start point, road-time interval and
+  max visits live in the address as `?fromPoint&interval&maxVisits`; 20 cards per page and „მეტის ჩატვირთვა"),
+  `/visitNew/:locationId` (`src/visits/VisitForm.tsx`) and `/locationVisits/:locationId`
+  (`src/visits/LocationVisits.tsx`; a photo opens large in a modal); their titles go to `Layout` as `pageTitles`.
+  The place's name and the filtered list's address travel in the navigation state (`src/visits/visitNavigation.ts`),
+  so a page opened by its address shows no name and goes back to `/routes`. Photos shrink in the browser before the
+  upload (`shrinkImage.ts`: long side at most 1600 px, JPEG, no EXIF; a file the browser cannot decode goes as it is,
+  and the server refuses it) and go up one by one (`uploadPhotos.ts`); a thumbnail comes with the token as a Blob
+  (`visitsApi.getVisitImage`) and shows through an object URL.
 - `src/appcarcass` = ReactAppCarcass, a separate repository (git-ignored, not changed here). It imports the host files
   `src/redux/store.ts`, `src/TopNavMenu.tsx`, `src/AppParameters.ts` and `src/Layout_Parameters.css` at fixed paths.
-- Data access is RTK Query only (`appcarcass/redux/api/jwtBaseQuery`); a project api is registered in
-  `src/redux/store.ts` twice (reducer and middleware) and in `src/testUtils/testStore.ts`.
+- Data access is RTK Query only (`appcarcass/redux/api/jwtBaseQuery`); a project api (`routesApi`, `visitsApi`) is
+  registered in `src/redux/store.ts` twice (reducer and middleware) and in `src/testUtils/testStore.ts`.
 - Environment: `.env.development` and `.env.production` (`VITE_REACT_APP_API_URI=/api/v1`, the app names); Vite port
   5176 in `vite.config.ts`. Tests: Vitest + RTL in jsdom (`src/setupTests.ts`, `src/testUtils/testStore.ts` with
   `createTestStore` and `mockFetch`); appcarcass' own tests run with the suite. ESLint ignores `src/appcarcass`.
+  jsdom's `Blob` and `FormData` are not the ones its `fetch` sends (a jsdom Blob goes as "[object Blob]", a multipart
+  upload hangs), so tests build blobs with `fetchBlob` and stub uploads with `stubFetchFormData` from `testStore.ts`.
 - `dotnet publish` of the host runs `npm install` and `npm run build` in `SpaRoot` and copies `dist` into `wwwroot`.
 
 ## Database
@@ -120,6 +154,15 @@ The web app uses the CLI's database. Its schema changes only through TravelGuide
 Carcass tables. `TravelGuideDevelopment` is the CLI's working database and holds the real data, so Recreate Dev
 Database is never run on it without the user's explicit consent; `dotnet ef database update` on it is the user's
 call. Tests and checks use throwaway databases on `(local)`.
+
+The web app's Carcass data (the data types with their grid rules, the menu group `მოგზაურობა` with `მარშრუტები`
+(`routes`) next to errata's Carcass menu, the role `Admin` with view and Create / Update / Delete rights on every
+table, 169 joins) come from `200_carcass_menu_roles_rights.sql` in the task folder
+`D:\1Work\Tasks\TravelGuide-2-web-version-travelguide-merab-pvt-ge\`, generated by `Tools\CarcassSeedGenerator` there
+(errata's rule creators replayed; the script adds only what is missing, so it can run again).
+`300_first_admin_role.sql` (`sqlcmd ... -v AdminUserName="<UserName>"`) gives a registered user the role `Admin`. A
+new table or page needs its data type, menu row and rights: extend the generator's lists and generate the script
+again.
 
 ## Conventions
 
@@ -162,5 +205,18 @@ call. Tests and checks use throwaway databases on `(local)`.
 - 2026-12-13, database: `CarcassAndMinDistanceTimes` applied to `TravelGuideDevelopment` at the user's request (a
   COPY_ONLY backup in `D:\Backups` first; only new tables, the existing data unchanged); `MinDistanceTimes` holds the
   CLI's former parameter values 0:00, 0:30, 1:00, 1:30 and 2:00.
-- Next: the Carcass data (roles, menu, rights, the first Admin), the user's choice of how; stage 3, the route list,
-  the visit and the photos; stage 4, the deployment at travelguide.merab.pvt.ge.
+- 2026-12-13, #2 stage 3 (the route list, the visit and the photos; the user's choices: the Carcass data as an SQL
+  script, errata's table rights, photos shrunk in the browser and kept in the CLI's folder under server-made names, the
+  shared code in TravelGuideCore.Application): the endpoints, pages and scripts above. TravelGuideCore.slnx and
+  TravelGuideDbPart.slnx (63 tests) build with 0 warnings, `AppTravelGuide.slnx` 117 tests and
+  `AppTravelGuideShared.slnx` 31 tests pass with 0 warnings; the frontend has `tsc` 0, lint clean, Vitest 383
+  (appcarcass' included) and `npm run build` pass. Checked on a throwaway copy of `TravelGuideDevelopment` (the
+  migration, the 100 / 200 / 300 scripts, the 200 script twice; dropped afterwards) with the backend on 5070 and Vite
+  on 5176 at phone size: the menu after the Admin role, the start point and the intervals, 20 + 20 cards, the place's
+  site and route links, a visit with a photo (a 2400×1800 JPEG saved as 1600×1200, a PNG saved as JPEG), the
+  thumbnails, the photo in the modal, a broken file refused with the server's message, `maxVisits=1` showing the
+  visit, the way back to the filtered list and the role's rights in `/Rights`. Two temporary ProjectReferences wait
+  for "Distribute all packages": `AppTravelGuide.Application.csproj` → AppTravelGuideShared.Contracts and
+  TravelGuideCore.Application, `TravelGuideDbPart.Tests.csproj` → TravelGuideCore.Application.
+- Next: the 200 script on `TravelGuideDevelopment` and the first Admin (the user's consent, a backup first); the CLI
+  onto `VisitsQueries` / `VisitsCommands`; stage 4, the deployment at travelguide.merab.pvt.ge.

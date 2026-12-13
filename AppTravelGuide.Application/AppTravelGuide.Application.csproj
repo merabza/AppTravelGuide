@@ -1,9 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <ItemGroup>
-        <PackageReference Include="AppTravelGuideShared.Contracts" />
         <PackageReference Include="BackendCarcass.Application" />
+        <PackageReference Include="FluentValidation" />
         <PackageReference Include="SystemTools.Application.Abstractions" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\AppTravelGuideShared\AppTravelGuideShared.Contracts\AppTravelGuideShared.Contracts.csproj" />
+        <ProjectReference Include="..\..\TravelGuideCore\TravelGuideCore.Application\TravelGuideCore.Application.csproj" />
     </ItemGroup>
 
 </Project>

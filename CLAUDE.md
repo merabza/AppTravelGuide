@@ -159,6 +159,8 @@ call. Tests and checks use throwaway databases on `(local)`.
   packages" published `AppTravelGuideShared.Contracts` and `TravelGuideDbPart.Db` (with `AddTravelGuideDatabase`) and
   switched both ProjectReferences to them (a0f44ce). `AppTravelGuide.slnx` builds against the packages with 0
   warnings and its 7 tests pass.
-- Next: `TravelGuideDevelopment` still lacks `CarcassAndMinDistanceTimes` (`dotnet ef database update`, the user's
-  call); the Carcass data (roles, menu, rights, the first Admin), the user's choice of how; stage 3, the route list,
+- 2026-12-13, database: `CarcassAndMinDistanceTimes` applied to `TravelGuideDevelopment` at the user's request (a
+  COPY_ONLY backup in `D:\Backups` first; only new tables, the existing data unchanged); `MinDistanceTimes` holds the
+  CLI's former parameter values 0:00, 0:30, 1:00, 1:30 and 2:00.
+- Next: the Carcass data (roles, menu, rights, the first Admin), the user's choice of how; stage 3, the route list,
   the visit and the photos; stage 4, the deployment at travelguide.merab.pvt.ge.

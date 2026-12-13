@@ -30,9 +30,11 @@ Related workspaces (SupportTools group **TravelGuide**):
   clones of TravelGuideCore and TravelGuideDbPart.
 - `D:\1WorkDotnet\TravelGuideDbTools`: migrations (repo TravelGuideDbTools, its only clone); the schema of the shared
   database changes there and in TravelGuideCore / TravelGuideDbPart.
-- `D:\1WorkPackages\TravelGuideCore`, `D:\1WorkPackages\TravelGuideDbPart`: package workspaces of the libraries.
+- `D:\1WorkPackages\TravelGuideCore`, `D:\1WorkPackages\TravelGuideDbPart`, `D:\1WorkPackages\AppTravelGuideShared`:
+  package workspaces of the libraries.
 - `D:\1WorkDotnet\SupportTools`: the CLI that registers the projects, distributes the packages and drives the
-  database lifecycle; its settings are `D:\1WorkSecurity\SupportTools\SupportTools.json`.
+  database lifecycle; its settings are `D:\1WorkSecurity\SupportTools\SupportTools.json`, where AppTravelGuide (like
+  AppErrataGe) and the AppTravelGuideShared package are registered.
 
 ## Commands
 
@@ -135,11 +137,9 @@ call. Tests and checks use throwaway databases on `(local)`.
   `Directory.Packages.props` of the repository that owns the project; no `Version` in a csproj.
 - **Language:** UI texts and code comments in Georgian; identifiers, README and CLAUDE.md in English; issues, commits
   and reports in Georgian.
-- **References:** the libraries are BaGetter packages, except two ProjectReferences to this workspace's clones while
-  their packages do not exist yet: `AppTravelGuide.csproj` → `..\..\TravelGuideDbPart\TravelGuideDbPart.Db`
-  (`AddTravelGuideDatabase` is not published yet) and `AppTravelGuide.Application.csproj` →
-  `..\..\AppTravelGuideShared\AppTravelGuideShared.Contracts`. SupportTools' "Distribute all packages" publishes them
-  and switches both to packages once AppTravelGuide and AppTravelGuideShared are registered in SupportTools.json.
+- **References:** TravelGuideCore, TravelGuideDbPart, AppTravelGuideShared and the framework are BaGetter packages;
+  no ProjectReference leaves its repository. A library change is tested through a temporary ProjectReference to this
+  workspace's clone; SupportTools' "Distribute all packages" then publishes the package and switches it back.
 - **Tests:** xUnit + Moq; frontend Vitest + RTL, `npx tsc -b --noEmit` with 0 errors, `npm run lint` clean.
 - **Secrets:** user secrets, connection strings, JWT and `D:\1WorkSecurity` files are never printed or put into logs,
   tests, repositories, issues or reports; `appsettings*.json` holds placeholders only.
@@ -155,5 +155,10 @@ call. Tests and checks use throwaway databases on `(local)`.
   database (all four migrations, dropped afterwards) with the backend on 5070 and Vite on 5176: registration, the
   e-mail code from the log, sign-in, sign-out, `/profile`, the phone layout with the side menu, every API call 200.
   The menu is empty: the Carcass tables hold no roles, menu or rights yet.
-- Next: the Carcass data (roles, menu, rights, the first Admin), the user's choice of how; stage 3, the route list,
+- 2026-12-13, SupportTools: AppTravelGuide and AppTravelGuideShared registered in SupportTools.json; "Distribute all
+  packages" published `AppTravelGuideShared.Contracts` and `TravelGuideDbPart.Db` (with `AddTravelGuideDatabase`) and
+  switched both ProjectReferences to them (a0f44ce). `AppTravelGuide.slnx` builds against the packages with 0
+  warnings and its 7 tests pass.
+- Next: `TravelGuideDevelopment` still lacks `CarcassAndMinDistanceTimes` (`dotnet ef database update`, the user's
+  call); the Carcass data (roles, menu, rights, the first Admin), the user's choice of how; stage 3, the route list,
   the visit and the photos; stage 4, the deployment at travelguide.merab.pvt.ge.

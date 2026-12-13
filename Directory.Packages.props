@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="AppTravelGuideShared.Contracts" Version="1.0.9843.29143" />
+    <PackageVersion Include="AppTravelGuideShared.Contracts" Version="1.0.9843.36994" />
     <PackageVersion Include="BackendCarcass.Api" Version="1.0.9840.38826" />
     <PackageVersion Include="BackendCarcass.Application" Version="1.0.9840.38826" />
     <PackageVersion Include="Figgle.Fonts" Version="0.6.6" />
@@ -15,7 +15,8 @@
     <PackageVersion Include="Serilog" Version="4.4.2" />
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
     <PackageVersion Include="SystemTools.Application.Abstractions" Version="1.0.9839.31113" />
-    <PackageVersion Include="TravelGuideDbPart.Db" Version="0.0.9843.29150" />
+    <PackageVersion Include="TravelGuideCore.Application" Version="0.0.9843.37000" />
+    <PackageVersion Include="TravelGuideDbPart.Db" Version="0.0.9843.37008" />
     <PackageVersion Include="WebSystemTools.ApiExceptionHandler" Version="1.0.9840.38797" />
     <PackageVersion Include="WebSystemTools.CorsTools" Version="1.0.9840.38797" />
     <PackageVersion Include="WebSystemTools.SerilogLogger" Version="1.0.9840.38797" />

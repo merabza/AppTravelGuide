@@ -215,8 +215,11 @@ again.
   on 5176 at phone size: the menu after the Admin role, the start point and the intervals, 20 + 20 cards, the place's
   site and route links, a visit with a photo (a 2400×1800 JPEG saved as 1600×1200, a PNG saved as JPEG), the
   thumbnails, the photo in the modal, a broken file refused with the server's message, `maxVisits=1` showing the
-  visit, the way back to the filtered list and the role's rights in `/Rights`. Two temporary ProjectReferences wait
-  for "Distribute all packages": `AppTravelGuide.Application.csproj` → AppTravelGuideShared.Contracts and
-  TravelGuideCore.Application, `TravelGuideDbPart.Tests.csproj` → TravelGuideCore.Application.
-- Next: the 200 script on `TravelGuideDevelopment` and the first Admin (the user's consent, a backup first); the CLI
-  onto `VisitsQueries` / `VisitsCommands`; stage 4, the deployment at travelguide.merab.pvt.ge.
+  visit, the way back to the filtered list and the role's rights in `/Rights`. "Distribute all packages" then
+  published TravelGuideCore.Application, TravelGuideDbPart.Db and AppTravelGuideShared.Contracts and switched the
+  temporary ProjectReferences back to them (f135303 here, b582edf in TravelGuideDbPart); both solutions build against
+  the packages with 0 warnings and their tests pass.
+- 2026-12-13, database: `200_carcass_menu_roles_rights.sql` and `300_first_admin_role.sql` applied to
+  `TravelGuideDevelopment` at the user's request (a COPY_ONLY backup in `D:\Backups` before each): the menu, the role
+  Admin with its rights, and the user's own account as the first Admin.
+- Next: the CLI onto `VisitsQueries` / `VisitsCommands`; stage 4, the deployment at travelguide.merab.pvt.ge.

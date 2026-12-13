@@ -4,6 +4,7 @@
       <PackageReference Include="BackendCarcass.Application" />
       <PackageReference Include="Figgle.Fonts" />
       <PackageReference Include="SystemTools.Application.Abstractions" />
+      <PackageReference Include="TravelGuideDbPart.Db" />
       <PackageReference Include="WebSystemTools.ApiExceptionHandler" />
       <PackageReference Include="WebSystemTools.CorsTools" />
       <PackageReference Include="WebSystemTools.SerilogLogger" />
@@ -14,7 +15,6 @@
       <PackageReference Include="WebSystemTools.WindowsServiceTools" />
     </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\..\TravelGuideDbPart\TravelGuideDbPart.Db\TravelGuideDbPart.Db.csproj" />
         <ProjectReference Include="..\AppTravelGuide.Application\AppTravelGuide.Application.csproj" />
         <ProjectReference Include="..\AppTravelGuide.Infrastructure\AppTravelGuide.Infrastructure.csproj" />
         <ProjectReference Include="..\AppTravelGuide.WebApi\AppTravelGuide.WebApi.csproj" />

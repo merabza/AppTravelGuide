@@ -9,7 +9,8 @@ version of the TravelGuide CLI (`D:\1WorkDotnet\TravelGuide`) for choosing a rou
 a visit and attaching the photos taken there. Built like app.errata.ge (`D:\1WorkDotnet\AppErrataGe` is the
 reference): a .NET 11 minimal-API backend with Clean Architecture plus a React 19 frontend on the Carcass framework.
 The web app and the CLI share one database: `TravelGuideDbContext` (TravelGuideDbPart) derives from BackendCarcass'
-`CarcassDbContext`, so the users, roles and menu live next to the TravelGuide tables.
+`CarcassDbContext`, so the users, roles and menu live next to the TravelGuide tables. Since #2 stage 4 (2026-12-14)
+the site runs in production on riga (see Deployment).
 
 The workspace `D:\1WorkDotnet\AppTravelGuide` is **not** a git repository. Every subfolder is its own repository; the
 workspace root holds only a one-line `CLAUDE.md` that imports this file and `.claude\launch.json`.
@@ -151,9 +152,10 @@ Frontend (inside `AppTravelGuideFront\apptravelguidefrontend`, Node 23 / npm 11;
 
 The web app uses the CLI's database. Its schema changes only through TravelGuideCore (entities) and TravelGuideDbPart
 (configurations), with the migrations in TravelGuideDbTools; `20261212185419_CarcassAndMinDistanceTimes` added the 10
-Carcass tables. `TravelGuideDevelopment` is the CLI's working database and holds the real data, so Recreate Dev
-Database is never run on it without the user's explicit consent; `dotnet ef database update` on it is the user's
-call. Tests and checks use throwaway databases on `(local)`.
+Carcass tables. Since stage 4 the real data live in `TravelGuideProd` on riga, where the CLI works too (see
+Deployment); `TravelGuideDevelopment` on this computer stays for development with the data of 2026-12-13. Recreate
+Dev Database is still never run on it without the user's explicit consent, and `dotnet ef database update` on it is
+the user's call. Tests and checks use throwaway databases on `(local)`.
 
 The web app's Carcass data (the data types with their grid rules, the menu group `მოგზაურობა` with `მარშრუტები`
 (`routes`) next to errata's Carcass menu, the role `Admin` with view and Create / Update / Delete rights on every
@@ -163,6 +165,54 @@ table, 169 joins) come from `200_carcass_menu_roles_rights.sql` in the task fold
 `300_first_admin_role.sql` (`sqlcmd ... -v AdminUserName="<UserName>"`) gives a registered user the role `Admin`. A
 new table or page needs its data type, menu row and rights: extend the generator's lists and generate the script
 again.
+
+## Deployment
+
+Since #2 stage 4 (2026-12-14) the site runs at https://travelguide.merab.pvt.ge on **riga** (Ubuntu, `riga.cyberia.ge`,
+192.168.10.10; Virtualmin with nginx and SQL Server), next to errata, ganmarteba, grammar and Mimosi. The user's
+choices: everything on riga, the photos only through the site, public like app.errata.ge. The step-by-step record is
+`Deploy\stage4-riga-runbook.md` in the task folder `D:\1Work\Tasks\TravelGuide-2-web-version-travelguide-merab-pvt-ge\`.
+
+- **Service:** the systemd unit `AppTravelGuideProd` (`/var/dotnet/AppTravelGuide/Prod`, replaced on every install;
+  Kestrel `http://127.0.0.1:5081`), user merab, `ASPNETCORE_ENVIRONMENT=Production`, `Restart=always`. Its
+  `LogsDirectory` and `StateDirectory` `AppTravelGuide/Prod` keep `/var/log/AppTravelGuide/Prod` (the app's log
+  `AppTravelGuide-logs<yyyyMMdd>.txt`, readable by merab without sudo) and `/var/lib/AppTravelGuide/Prod` across
+  installs. The port is 5081 there too: 5070, the first choice, is AppMimosiGe's on riga, on guria Test and in its dev.
+- **SupportTools** (SupportTools.json): AppTravelGuide has `riga/Prod` (ProgramUpdater, AppSettingsUpdater,
+  VersionChecker; `ServerSidePort` 5081) and TravelGuideDbTools has `riga/Prod` (DevBaseToServerCopier,
+  ServerBaseToProdCopyCopier; `TravelGuideProd`). From the CLI, only with the user's consent and with the output
+  redirected to a scratch file:
+  `dotnet run --no-build --project D:\1WorkDotnet\SupportTools\SupportTools\SupportTools\SupportTools.csproj -- -u "D:\1WorkSecurity\SupportTools\SupportTools.json" -p AppTravelGuide -s riga -r ProgramUpdater -a`
+  publishes the working copy (commit first) for linux-x64 (the SPA with `--mode production`), uploads it to the
+  Synology exchange, installs it through `riga.WebAgent`, restarts the service and checks the version
+  (`/api/v1/test/getversion`, `/api/v1/test/getappsettingsversion`); `-r AppSettingsUpdater` sends only the settings.
+- **Settings:** the production source is `D:\1WorkSecurity\AppTravelGuide\riga\Prod\appsettings.json` (never print
+  it). It replaces `appsettings.json` on the server, so it keeps every section: the connection string under
+  `Data:TravelGuideDatabase` (127.0.0.1, `TravelGuideProd`, a SQL login), `VisitImages:FolderPath`
+  `/var/lib/AppTravelGuide/Prod/VisitImages`, `IdentitySettings` with its own `JwtSecret` and `FrontendBaseUrl`
+  `https://travelguide.merab.pvt.ge` (the e-mail links), `EmailSettings` (BackendCarcass does not start outside
+  Development without `SmtpServer`), Kestrel `http://127.0.0.1:5081`, `ForwardedHeaders_Enabled` `true` and the
+  Serilog file in `/var/log/AppTravelGuide/Prod`. `Deploy\appsettings.riga.Prod.template.json` in the task folder has
+  the shape with placeholders.
+- **Database:** `TravelGuideProd` on riga's SQL Server, created on 2026-12-13 by TravelGuideDbTools'
+  DevBaseToServerCopier from `TravelGuideDevelopment`. It is the master copy now and the CLI works on it too: no Dev
+  database is copied over it and no migration is applied to it without the user's explicit consent. Replicator on
+  riga backs up the databases to the NAS.
+- **Photos:** only through the site (the CLI has had no photo editor since stage 4), in
+  `/var/lib/AppTravelGuide/Prod/VisitImages` (owner merab). The 114 photos the database referred to were copied there
+  from `D:\TravelGuideImages` on 2026-12-14. Replicator backs up databases only, so the folder needs its own backup (a
+  separate task); a visit deleted in the CLI leaves its files there.
+- **nginx and TLS:** Virtualmin's sub-server `travelguide.merab.pvt.ge` under merab.pvt.ge, with a Let's Encrypt
+  certificate (www included) that Virtualmin renews. Like app.errata.ge's, its
+  `/etc/nginx/sites-available/travelguide.merab.pvt.ge.conf` sends `http://` and www to
+  `https://travelguide.merab.pvt.ge` (301, except `/.well-known/`) and proxies `location ^~ /` to 127.0.0.1:5081 with
+  `Host`, `X-Forwarded-Proto`, `X-Forwarded-For` and `client_max_body_size 12m` (photos up to 10 MB). The switch
+  scripts and the configs from before each switch are in `/home/merab/travelguide-switch` on riga; `sudo` there needs
+  the user's password, so the user runs them in a terminal tab.
+- **DNS:** riga is the name server of merab.pvt.ge; `travelguide` and `www.travelguide` point to 82.211.166.149, which
+  the router forwards to riga, and the LAN router resolves them to 192.168.10.10.
+- **Access:** public; registration stays open (Carcass has no switch for it), and a new account sees nothing until an
+  Admin gives it a role in `/Rights`.
 
 ## Conventions
 
@@ -222,4 +272,9 @@ again.
 - 2026-12-13, database: `200_carcass_menu_roles_rights.sql` and `300_first_admin_role.sql` applied to
   `TravelGuideDevelopment` at the user's request (a COPY_ONLY backup in `D:\Backups` before each): the menu, the role
   Admin with its rights, and the user's own account as the first Admin.
-- Next: the CLI onto `VisitsQueries` / `VisitsCommands`; stage 4, the deployment at travelguide.merab.pvt.ge.
+- 2026-12-13, the CLI: it uses TravelGuideCore.Application's `VisitsQueries` / `VisitsCommands` (TravelGuide dad3804).
+- 2026-12-14, #2 stage 4 (the deployment, see Deployment): the CLI lost its photo editor and `ImagesFolderPath`
+  (TravelGuide 913c503) and works on `TravelGuideProd`; the API port moved from 5070 to 5081 (d3eb256 here, 2d79c04 in
+  the frontend). ProgramUpdater installed version 1.0.9844.28038. Checked on the live site: http and www redirected,
+  the sign-in, the Admin menu, the route list from `TravelGuideProd` and a visit's four photos.
+- Next: a backup of the photo folder on riga and the frontend's `npm audit` findings (separate tasks).

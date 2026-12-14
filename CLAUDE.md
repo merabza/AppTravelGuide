@@ -277,4 +277,8 @@ choices: everything on riga, the photos only through the site, public like app.e
   (TravelGuide 913c503) and works on `TravelGuideProd`; the API port moved from 5070 to 5081 (d3eb256 here, 2d79c04 in
   the frontend). ProgramUpdater installed version 1.0.9844.28038. Checked on the live site: http and www redirected,
   the sign-in, the Admin menu, the route list from `TravelGuideProd` and a visit's four photos.
-- Next: a backup of the photo folder on riga and the frontend's `npm audit` findings (separate tasks).
+- 2026-12-14, the frontend's `npm audit`: all 12 findings were in development tools (none in production);
+  vitest 4.1.12, typescript-eslint 8.75.0, cross-spawn 7.1.2 and ws 8.23.2 (70416c4 in the frontend). `npm audit`
+  0, `tsc` 0, lint clean, Vitest 383; only development tools changed, so the site was not redeployed.
+- 2026-12-14, merabza/TravelGuide#2 closed as completed (the project moved it to Done).
+- Next: a backup of the photo folder on riga (a separate task: Replicator backs up only the databases).

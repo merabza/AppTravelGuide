@@ -55,10 +55,10 @@ dotnet test "AppTravelGuideShared\AppTravelGuideShared.slnx"
 Frontend (inside `AppTravelGuideFront\apptravelguidefrontend`, Node 23 / npm 11; `npm install` first): `npm run dev`,
 `npx tsc -b --noEmit`, `npm run lint`, `npm test`, `npm run build`.
 
-- Ports: API http://localhost:5070, Vite 5176 (next to GanmartebaGe 5051 / 5173, errata 5062 / 5174 and grammar
-  5022 / 5175, so all can run at once). The SPA calls the relative `/api/v1`; Vite proxies `/api` to 5070, in
-  production the host serves the SPA from `wwwroot`. `.claude\launch.json` in the workspace root has `backend-dev`,
-  `backend-dev-maillog` and `frontend-dev`; Swagger is at `/swagger`.
+- Ports: API http://localhost:5081 (on riga too), Vite 5176 (next to GanmartebaGe 5051 / 5173, errata 5062 / 5174,
+  grammar 5022 / 5175 and AppMimosiGe 5070, so all can run at once). The SPA calls the relative `/api/v1`; Vite proxies
+  `/api` to 5081, in production the host serves the SPA from `wwwroot`. `.claude\launch.json` in the workspace root has
+  `backend-dev`, `backend-dev-maillog` and `frontend-dev`; Swagger is at `/swagger`.
 - `dotnet run` has no `launchSettings.json` (git-ignored), so the launch configurations pass `--environment
   Development`; only Development reads the user secrets.
 - User secrets of the host (UserSecretsId `089c95d8-8566-449c-99f4-8054e9725194`): `Data:TravelGuideDatabase:ConnectionString`

@@ -200,8 +200,15 @@ choices: everything on riga, the photos only through the site, public like app.e
   riga backs up the databases to the NAS.
 - **Photos:** only through the site (the CLI has had no photo editor since stage 4), in
   `/var/lib/AppTravelGuide/Prod/VisitImages` (owner merab). The 114 photos the database referred to were copied there
-  from `D:\TravelGuideImages` on 2026-12-14. Replicator backs up databases only, so the folder needs its own backup (a
-  separate task); a visit deleted in the CLI leaves its files there.
+  from `D:\TravelGuideImages` on 2026-12-14; a visit deleted in the CLI leaves its files there.
+- **Photo backup:** since 2026-12-16 Replicator (`ReplicatorProd`, root) zips the folder daily at 04:00, after the
+  databases, with its step `riga TravelGuide VisitImages Backup` (at a start too, when the day has no archive yet),
+  keeps it in `/var/lib/Replicator/Prod/Work/FilesBackups` and uploads it to the NAS (`rigaBU`) as
+  `riga_AppTravelGuideProd_VisitImages_<timestamp>.zip`; a photo uploaded after the day's run waits for the next one.
+  On Linux its archiver follows no links and archives regular files only (ToolsManagement fc471c5). Restore as merab:
+  `unzip -n <archive> -d /var/lib/AppTravelGuide/Prod/`; `/home/merab/travelguide-backup/restore-check.sh <archive>`
+  (with `ssh -t`, it needs sudo) compares the NAS copy with the live folder. Changing the step needs root; details in
+  the runbook's sections 8-11.
 - **nginx and TLS:** Virtualmin's sub-server `travelguide.merab.pvt.ge` under merab.pvt.ge, with a Let's Encrypt
   certificate (www included) that Virtualmin renews. Like app.errata.ge's, its
   `/etc/nginx/sites-available/travelguide.merab.pvt.ge.conf` sends `http://` and www to
@@ -281,4 +288,7 @@ choices: everything on riga, the photos only through the site, public like app.e
   vitest 4.1.12, typescript-eslint 8.75.0, cross-spawn 7.1.2 and ws 8.23.2 (70416c4 in the frontend). `npm audit`
   0, `tsc` 0, lint clean, Vitest 383; only development tools changed, so the site was not redeployed.
 - 2026-12-14, merabza/TravelGuide#2 closed as completed (the project moved it to Done).
-- Next: a backup of the photo folder on riga (a separate task: Replicator backs up only the databases).
+- 2026-12-16 to 2026-12-18, the photo backup (see Deployment): Replicator's step since 2026-12-16 (first run 13:33,
+  114 files); on 2026-12-17 its archiver stopped following links (ToolsManagement fc471c5, Replicator 56f8616) and its
+  work folders moved to root's `/var/lib/Replicator/Prod/Work`. The archive of 2026-12-18 04:01 holds the 114 photos
+  and passes `unzip -t`; no WRN/ERR in that day's log. Its NAS copy is not compared yet (`restore-check.sh`, sudo).

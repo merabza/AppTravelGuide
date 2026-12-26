@@ -5,8 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AppTravelGuideShared.Contracts" Version="1.0.9854.23476" />
-    <PackageVersion Include="BackendCarcass.Api" Version="1.0.9854.23700" />
-    <PackageVersion Include="BackendCarcass.Application" Version="1.0.9854.23700" />
+    <PackageVersion Include="BackendCarcass.Api" Version="1.0.9856.32908" />
+    <PackageVersion Include="BackendCarcass.Application" Version="1.0.9856.32908" />
     <PackageVersion Include="Figgle.Fonts" Version="0.6.6" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />

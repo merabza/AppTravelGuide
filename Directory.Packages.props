@@ -4,9 +4,9 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="AppTravelGuideShared.Contracts" Version="1.0.9854.23476" />
-    <PackageVersion Include="BackendCarcass.Api" Version="1.0.9856.32908" />
-    <PackageVersion Include="BackendCarcass.Application" Version="1.0.9856.32908" />
+    <PackageVersion Include="AppTravelGuideShared.Contracts" Version="1.0.9862.1820" />
+    <PackageVersion Include="BackendCarcass.Api" Version="1.0.9862.1971" />
+    <PackageVersion Include="BackendCarcass.Application" Version="1.0.9862.1971" />
     <PackageVersion Include="Figgle.Fonts" Version="0.6.6" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
@@ -14,18 +14,18 @@
     <PackageVersion Include="Moq" Version="4.21.0" />
     <PackageVersion Include="Serilog" Version="4.4.2" />
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
-    <PackageVersion Include="SystemTools.Application.Abstractions" Version="1.0.9854.23417" />
-    <PackageVersion Include="TravelGuideCore.Application" Version="0.0.9854.23602" />
-    <PackageVersion Include="TravelGuideDbPart.Db" Version="0.0.9854.23615" />
-    <PackageVersion Include="WebSystemTools.ApiExceptionHandler" Version="1.0.9854.23682" />
-    <PackageVersion Include="WebSystemTools.CorsTools" Version="1.0.9854.23682" />
-    <PackageVersion Include="WebSystemTools.SerilogLogger" Version="1.0.9854.23682" />
-    <PackageVersion Include="WebSystemTools.StaticFilesTools" Version="1.0.9854.23682" />
-    <PackageVersion Include="WebSystemTools.SwaggerTools" Version="1.0.9854.23682" />
-    <PackageVersion Include="WebSystemTools.TestToolsApi" Version="1.0.9854.23682" />
-    <PackageVersion Include="WebSystemTools.ValidationTools" Version="1.0.9854.23682" />
-    <PackageVersion Include="WebSystemTools.WebApi.Abstractions" Version="1.0.9854.23682" />
-    <PackageVersion Include="WebSystemTools.WindowsServiceTools" Version="1.0.9854.23682" />
+    <PackageVersion Include="SystemTools.Application.Abstractions" Version="1.0.9862.1783" />
+    <PackageVersion Include="TravelGuideCore.Application" Version="0.0.9862.1904" />
+    <PackageVersion Include="TravelGuideDbPart.Db" Version="0.0.9862.1915" />
+    <PackageVersion Include="WebSystemTools.ApiExceptionHandler" Version="1.0.9862.1959" />
+    <PackageVersion Include="WebSystemTools.CorsTools" Version="1.0.9862.1959" />
+    <PackageVersion Include="WebSystemTools.SerilogLogger" Version="1.0.9862.1959" />
+    <PackageVersion Include="WebSystemTools.StaticFilesTools" Version="1.0.9862.1959" />
+    <PackageVersion Include="WebSystemTools.SwaggerTools" Version="1.0.9862.1959" />
+    <PackageVersion Include="WebSystemTools.TestToolsApi" Version="1.0.9862.1959" />
+    <PackageVersion Include="WebSystemTools.ValidationTools" Version="1.0.9862.1959" />
+    <PackageVersion Include="WebSystemTools.WebApi.Abstractions" Version="1.0.9862.1959" />
+    <PackageVersion Include="WebSystemTools.WindowsServiceTools" Version="1.0.9862.1959" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
